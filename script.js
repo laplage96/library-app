@@ -1,6 +1,6 @@
 // 1. Book class replaces the old constructor function and prototype method
 class Book {
-  constructor(title, author, pages, read) {
+  constructor(title, author, pages, read = false) {
     this.id = crypto.randomUUID();
     this.title = title;
     this.author = author;
@@ -20,7 +20,7 @@ class Library {
     this.books = [];
   }
 
-  addBook(title, author, pages, read) {
+  addBook(title, author, pages, read = false) {
     const newBook = new Book(title, author, pages, read);
     this.books.push(newBook);
   }
@@ -47,12 +47,10 @@ function displayBooks() {
   libraryContainer.innerHTML = "";
 
   myLibrary.books.forEach((book) => {
-    // Create a card element for each book
     const bookCard = document.createElement("div");
     bookCard.classList.add("book-card");
     bookCard.setAttribute("data-id", book.id);
 
-    // Populate the card content
     bookCard.innerHTML = `
       <h3>${escapeHtml(book.title)}</h3>
       <p>Author: ${escapeHtml(book.author)}</p>
@@ -62,14 +60,13 @@ function displayBooks() {
       <button class="remove-btn" data-id="${book.id}">Remove</button>
     `;
 
-    // Append the card to the library container
     libraryContainer.appendChild(bookCard);
   });
 }
 
 // Simple helper function to prevent HTML injection
 function escapeHtml(str) {
-  return str.replace(
+  return String(str).replace(
     /[&<>'"]/g,
     (tag) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[
@@ -78,65 +75,145 @@ function escapeHtml(str) {
   );
 }
 
-// Test it by adding initial books and calling displayBooks()
+// Seed initial books
 myLibrary.addBook("The Hobbit", "J.R.R. Tolkien", 295, false);
 myLibrary.addBook("Atomic Habits", "James Clear", 320, true);
 displayBooks();
 
-// Select DOM elements
+// Select DOM elements matching index.html
 const dialog = document.querySelector("#book-dialog");
 const newBookBtn = document.querySelector("#new-book-btn");
-const cancelBtn = document.querySelector("#cancel-btn");
+const cancelBtn = document.querySelector("#cancel-book-btn");
 const bookForm = document.querySelector("#book-form");
+const readInput = document.querySelector("#book-read"); // optional if added later
 
-// 1. Open the modal when clicking "New Book"
+const formFields = {
+  title: {
+    input: document.querySelector("#book-title"),
+    error: document.querySelector("#title-error"),
+    validate(value) {
+      return value.trim() === "" ? "The book title must be filled!" : "";
+    },
+  },
+  author: {
+    input: document.querySelector("#book-author"),
+    error: document.querySelector("#author-error"),
+    validate(value) {
+      return value.trim() === "" ? "The author name must be filled!" : "";
+    },
+  },
+  pages: {
+    input: document.querySelector("#book-pages"),
+    error: document.querySelector("#pages-error"),
+    validate(value) {
+      const trimmed = value.trim();
+      const pagesNum = Number(trimmed);
+      if (trimmed === "") return "The page count must be filled!";
+      if (!Number.isInteger(pagesNum) || pagesNum < 1) {
+        return "Pages must be a whole number of at least 1.";
+      }
+      return "";
+    },
+  },
+};
+
+function validateField(fieldKey, showSubmittedInvalid = false) {
+  const field = formFields[fieldKey];
+  if (!field || !field.input) return true;
+
+  const message = field.validate(field.input.value);
+  field.input.setCustomValidity(message);
+  field.input.setAttribute("aria-invalid", message ? "true" : "false");
+
+  if (field.error) {
+    field.error.textContent = message;
+  }
+
+  field.input.classList.toggle(
+    "submitted-invalid",
+    Boolean(message && showSubmittedInvalid),
+  );
+
+  return message === "";
+}
+
+function clearFormValidation() {
+  Object.keys(formFields).forEach((fieldKey) => {
+    const field = formFields[fieldKey];
+    if (!field || !field.input) return;
+
+    field.input.setCustomValidity("");
+    field.input.removeAttribute("aria-invalid");
+    field.input.classList.remove("submitted-invalid");
+
+    if (field.error) {
+      field.error.textContent = "";
+    }
+  });
+}
+
+// Live validation while typing and on blur
+Object.keys(formFields).forEach((fieldKey) => {
+  const input = formFields[fieldKey].input;
+  if (!input) return;
+
+  input.addEventListener("input", () => validateField(fieldKey));
+  input.addEventListener("blur", () => validateField(fieldKey));
+});
+
+// 1. Open modal
 newBookBtn.addEventListener("click", () => {
+  clearFormValidation();
   dialog.showModal();
 });
 
-// 2. Close the modal when clicking "Cancel"
+// 2. Cancel modal
 cancelBtn.addEventListener("click", () => {
+  bookForm.reset();
+  clearFormValidation();
   dialog.close();
 });
 
-// 3. Handle form submission
+// 3. Submit modal form
 bookForm.addEventListener("submit", (event) => {
-  // CRITICAL: Prevent the browser from trying to send data to a server and refreshing
   event.preventDefault();
 
-  // Extract input values from the form fields
-  const title = document.querySelector("#title").value;
-  const author = document.querySelector("#author").value;
-  const pages = Number(document.querySelector("#pages").value);
-  const read = document.querySelector("#read").checked;
+  const keys = Object.keys(formFields);
+  const invalidKeys = keys.filter((key) => !validateField(key, true));
 
-  // Add the new book using the Library class method
+  if (invalidKeys.length > 0) {
+    formFields[invalidKeys[0]].input.focus();
+    return;
+  }
+
+  const title = formFields.title.input.value.trim();
+  const author = formFields.author.input.value.trim();
+  const pages = Number(formFields.pages.input.value.trim());
+  const read = readInput ? readInput.checked : false;
+
   myLibrary.addBook(title, author, pages, read);
-
-  // Refresh the DOM view
   displayBooks();
 
-  // Clean up: reset form inputs and close the dialog
   bookForm.reset();
+  clearFormValidation();
   dialog.close();
 });
 
-// Listen for clicks on the library container (Event Delegation)
+// Event delegation for card actions
 libraryContainer.addEventListener("click", (event) => {
   const targetId = event.target.getAttribute("data-id");
-  if (!targetId) return; // Exit if clicked element doesn't have a data-id
+  if (!targetId) return;
 
-  // Check if the clicked element is a remove button
   if (event.target.classList.contains("remove-btn")) {
     myLibrary.removeBook(targetId);
     displayBooks();
   }
-  // Handle Toggle Read Status Button
+
   if (event.target.classList.contains("toggle-read-btn")) {
     const book = myLibrary.findBook(targetId);
     if (book) {
-      book.toggleReadStatus(); // Call the class method instance
-      displayBooks(); // Refresh the view
+      book.toggleReadStatus();
+      displayBooks();
     }
   }
 });

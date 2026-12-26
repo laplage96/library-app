@@ -13,33 +13,47 @@
     </header>
     <!-- Modal Dialog for Adding Books -->
     <dialog id="book-dialog">
-      <form id="book-form">
-        <h2>Add New Book</h2>
-
-        <div class="form-group">
-          <label for="title">Title:</label>
-          <input type="text" id="title" name="title" required />
+      <form id="book-form" method="dialog" novalidate>
+        <div class="field">
+          <label for="book-title">Title</label>
+          <input
+            id="book-title"
+            name="title"
+            type="text"
+            required
+            aria-describedby="title-error"
+          />
+          <span class="error-msg" id="title-error" aria-live="polite"></span>
         </div>
 
-        <div class="form-group">
-          <label for="author">Author:</label>
-          <input type="text" id="author" name="author" required />
+        <div class="field">
+          <label for="book-author">Author</label>
+          <input
+            id="book-author"
+            name="author"
+            type="text"
+            required
+            aria-describedby="author-error"
+          />
+          <span class="error-msg" id="author-error" aria-live="polite"></span>
         </div>
 
-        <div class="form-group">
-          <label for="pages">Pages:</label>
-          <input type="number" id="pages" name="pages" min="1" required />
+        <div class="field">
+          <label for="book-pages">Pages</label>
+          <input
+            id="book-pages"
+            name="pages"
+            type="number"
+            min="1"
+            required
+            aria-describedby="pages-error"
+          />
+          <span class="error-msg" id="pages-error" aria-live="polite"></span>
         </div>
 
-        <div class="form-group checkbox-group">
-          <label for="read">
-            <input type="checkbox" id="read" name="read" /> Already read it?
-          </label>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" id="submit-btn">Add Book</button>
-          <button type="button" id="cancel-btn">Cancel</button>
+        <div class="actions">
+          <button type="button" id="cancel-book-btn">Cancel</button>
+          <button type="submit">Add Book</button>
         </div>
       </form>
     </dialog>
