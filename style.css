@@ -165,32 +165,58 @@ dialog::backdrop {
   margin-bottom: 0.25rem;
 }
 
-.form-group {
+.field {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
 }
 
-.form-group label {
+.field label {
   font-weight: 500;
   font-size: 0.9rem;
   color: #334155;
 }
 
-.form-group input[type="text"],
-.form-group input[type="number"] {
+.field input[type="text"],
+.field input[type="number"] {
   padding: 0.65rem;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   font-size: 1rem;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
-.form-group input[type="text"]:focus,
-.form-group input[type="number"]:focus {
+.field input[type="text"]:focus,
+.field input[type="number"]:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* --- Live & Submitted Validation States --- */
+#book-form .field input:user-valid {
+  border-color: #16a34a;
+  background-color: #f0fdf4;
+}
+
+#book-form .field input:user-invalid,
+#book-form .field input.submitted-invalid {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+#book-form .field input:user-invalid:focus,
+#book-form .field input.submitted-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+.error-msg {
+  min-height: 1.1rem;
+  font-size: 0.82rem;
+  color: #dc2626;
 }
 
 .checkbox-group label {
@@ -208,13 +234,13 @@ dialog::backdrop {
   cursor: pointer;
 }
 
-.form-actions {
+.actions {
   display: flex;
   gap: 1rem;
   margin-top: 0.5rem;
 }
 
-.form-actions button {
+.actions button {
   flex: 1;
   padding: 0.75rem;
   border: none;
@@ -224,20 +250,20 @@ dialog::backdrop {
   cursor: pointer;
 }
 
-#submit-btn {
+.actions button[type="submit"] {
   background-color: #2563eb;
   color: white;
 }
 
-#submit-btn:hover {
+.actions button[type="submit"]:hover {
   background-color: #1d4ed8;
 }
 
-#cancel-btn {
+#cancel-book-btn {
   background-color: #e2e8f0;
   color: #475569;
 }
 
-#cancel-btn:hover {
+#cancel-book-btn:hover {
   background-color: #cbd5e1;
 }
